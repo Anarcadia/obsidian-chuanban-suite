@@ -1,14 +1,16 @@
 /* ==============================================================================
    Preset: Notion Desktop Serif Typography (Notion 衬线宋体排版预设)
    Author: chuanban (https://github.com/Anarcadia)
-   Version: 1.0.0
+   Version: 1.0.1
    Description:
-     - 西文/数字：Chuanban Western Sans (严格拉丁/数字 Unicode 隔离，优先 Anthropic Sans / SF Pro Text)
-     - 中文字体：苹果原生 Songti SC (宋体-简) 全角方块网格排布
+     - 西文/数字：Chuanban Western Sans (严格拉丁/数字 Unicode 隔离，优先 Anthropic Sans / SF Pro Text / Inter)
+     - 中文字体：苹果原生 Songti SC (宋体-简) / Windows SimSun 全角方块网格排布
      - 排版特性：
        * 开启 font-variant-east-asian: full-width 与 halt/chws 归零，消除标点挤压与不均断裂
+       * 排除弯引号/破折号/省略号的西文抢占，确保中文引号与破折号走全角宋体
        * 开启 font-variant-numeric: tabular-nums，数字等宽对齐
        * 保持 1.68 行高与 0.82em / 1.05em 舒展段落留白
+       * 兼容 chuanban-preset-switcher (body.preset-notion-serif) 与原生 CSS 片段独立开关高权重覆盖
    ============================================================================== */
 
 @font-face {
@@ -27,34 +29,43 @@
 }
 @font-face {
   font-family: 'Chuanban Western Sans';
-  src: local('Anthropic Sans Web Text'), local('Anthropic Sans Web Text Regular'), local('AnthropicSansWebVariable-TextRegular'), local('Anthropic Sans Web'), local('Anthropic Sans'), local('SF Pro Text'), local('.AppleSystemUIFont'), local('Inter'), local('Helvetica Neue'), local('Arial');
-  unicode-range: U+0000-024F, U+0250-02AF, U+1E00-1EFF, U+2000-206F, U+2070-209F, U+20A0-20CF, U+2100-214F;
+  src: local('Anthropic Sans Web Text'), local('Anthropic Sans Web Text Regular'), local('AnthropicSansWebVariable-TextRegular'), local('Anthropic Sans Web'), local('Anthropic Sans'), local('SF Pro Text'), local('.AppleSystemUIFont'), local('Inter'), local('Segoe UI'), local('Helvetica Neue'), local('Arial');
+  unicode-range: U+0000-024F, U+0250-02AF, U+1E00-1EFF, U+2000-2013, U+2015-2017, U+201E-2025, U+2027-206F, U+2070-209F, U+20A0-20CF, U+2100-214F;
   font-weight: 300 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Chuanban Western Sans';
-  src: local('Anthropic Sans Bold'), local('Anthropic Sans Web Bold'), local('Anthropic Sans Web Text'), local('AnthropicSansWebVariable-TextRegular'), local('SF Pro Text Bold'), local('Inter Bold'), local('Helvetica Neue Bold'), local('Arial Bold');
-  unicode-range: U+0000-024F, U+0250-02AF, U+1E00-1EFF, U+2000-206F, U+2070-209F, U+20A0-20CF, U+2100-214F;
+  src: local('Anthropic Sans Bold'), local('Anthropic Sans Web Bold'), local('Anthropic Sans Web Text'), local('AnthropicSansWebVariable-TextRegular'), local('SF Pro Text Bold'), local('Inter Bold'), local('Segoe UI Bold'), local('Helvetica Neue Bold'), local('Arial Bold');
+  unicode-range: U+0000-024F, U+0250-02AF, U+1E00-1EFF, U+2000-2013, U+2015-2017, U+201E-2025, U+2027-206F, U+2070-209F, U+20A0-20CF, U+2100-214F;
   font-weight: 600 900;
   font-style: normal;
   font-display: swap;
 }
 
-body {
-  --ag-font-notion-serif: 'Chuanban Western Sans', 'Anthropic Sans', 'Anthropic Sans Web', 'Songti SC', 'Songti TC', 'STSong', serif;
+body,
+body.preset-notion-serif,
+.preset-notion-serif {
+  --ag-font-notion-serif: 'Chuanban Western Sans', 'Songti SC', 'Songti TC', 'STSong', 'SimSun', 'NSimSun', 'Newsreader', 'Source Serif 4', Georgia, serif;
   --font-text-theme: var(--ag-font-notion-serif);
-  --font-text: var(--font-text-override, var(--font-text-theme));
+  --font-text: var(--font-text-override), var(--ag-font-notion-serif);
   --line-height-normal: 1.68;
   --p-spacing: 1.05em;
 }
 
-/* 核心阅读与编辑正文 */
-.markdown-rendered,
-.markdown-source-view.mod-cm6 .cm-content,
-.markdown-source-view.mod-cm6 .cm-line {
-  font-family: var(--ag-font-notion-serif) !important;
+/* 核心阅读与编辑正文（同时覆盖片段独立开启与 body.preset-notion-serif 高特异度场景，排除代码块） */
+body .markdown-rendered,
+body .markdown-source-view.mod-cm6 .cm-content,
+body .markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-codeblock),
+body.preset-notion-serif .markdown-rendered,
+body.preset-notion-serif .markdown-source-view.mod-cm6 .cm-content,
+body.preset-notion-serif .markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-codeblock),
+.preset-notion-serif.markdown-rendered,
+.preset-notion-serif .markdown-rendered,
+.preset-notion-serif .markdown-source-view.mod-cm6 .cm-content,
+.preset-notion-serif .markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-codeblock) {
+  font-family: var(--font-text-override), var(--ag-font-notion-serif) !important;
   line-height: var(--line-height-normal) !important;
   letter-spacing: normal !important;
   text-shadow: none !important;
@@ -63,47 +74,68 @@ body {
   font-feature-settings: "tnum" 1, "halt" 0, "chws" 0, "pwid" 0 !important;
 }
 
+/* 锁定多行代码块维持等宽字体 */
+body .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock,
+body.preset-notion-serif .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
+  font-family: var(--font-monospace) !important;
+}
+
 .theme-dark .markdown-rendered,
 .theme-dark .markdown-source-view.mod-cm6 .cm-content,
-.theme-dark .markdown-source-view.mod-cm6 .cm-line {
+.theme-dark .markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-codeblock) {
   text-shadow: none !important;
 }
 
 /* CodeMirror 6 实时预览段落留白 (Notion Block 级别呼吸停顿) */
-.cm-line {
+body .cm-line,
+body.preset-notion-serif .cm-line {
   line-height: var(--line-height-normal) !important;
   padding-bottom: 0.82em !important;
 }
 
 /* 特殊行（代码块、表格、空行）排除段落底留白，杜绝排版断裂 */
-.cm-line.HyperMD-codeblock,
-.cm-line:has(.cm-table-widget),
-.cm-line:empty {
+body .cm-line.HyperMD-codeblock,
+body .cm-line:has(.cm-table-widget),
+body .cm-line:empty,
+body.preset-notion-serif .cm-line.HyperMD-codeblock,
+body.preset-notion-serif .cm-line:has(.cm-table-widget),
+body.preset-notion-serif .cm-line:empty {
   padding-bottom: 0 !important;
 }
 
 /* 列表行采用适度呼吸留白 */
-.cm-line.HyperMD-list-line {
+body .cm-line.HyperMD-list-line,
+body.preset-notion-serif .cm-line.HyperMD-list-line {
   padding-bottom: 0.35em !important;
 }
 
 /* 阅读视图段落上下间距 */
-.markdown-rendered p,
-.markdown-rendered li {
+body .markdown-rendered p,
+body .markdown-rendered li,
+body.preset-notion-serif .markdown-rendered p,
+body.preset-notion-serif .markdown-rendered li {
   line-height: var(--line-height-normal) !important;
   margin-block: 0 var(--p-spacing, 1.05em) !important;
 }
 
 /* 标题体系继承西文无衬线 + 宋体 */
-.inline-title,
-.markdown-rendered h1, .cm-header-1,
-.markdown-rendered h2, .cm-header-2,
-.markdown-rendered h3, .cm-header-3,
-.markdown-rendered h4, .cm-header-4,
-.markdown-rendered h5, .cm-header-5,
-.markdown-rendered h6, .cm-header-6,
-.cm-line.HyperMD-header {
-  font-family: var(--ag-font-notion-serif) !important;
+body .inline-title,
+body .markdown-rendered h1, body .cm-header-1,
+body .markdown-rendered h2, body .cm-header-2,
+body .markdown-rendered h3, body .cm-header-3,
+body .markdown-rendered h4, body .cm-header-4,
+body .markdown-rendered h5, body .cm-header-5,
+body .markdown-rendered h6, body .cm-header-6,
+body .cm-line.HyperMD-header,
+body.preset-notion-serif .inline-title,
+body.preset-notion-serif .markdown-rendered h1, body.preset-notion-serif .cm-header-1,
+body.preset-notion-serif .markdown-rendered h2, body.preset-notion-serif .cm-header-2,
+body.preset-notion-serif .markdown-rendered h3, body.preset-notion-serif .cm-header-3,
+body.preset-notion-serif .markdown-rendered h4, body.preset-notion-serif .cm-header-4,
+body.preset-notion-serif .markdown-rendered h5, body.preset-notion-serif .cm-header-5,
+body.preset-notion-serif .markdown-rendered h6, body.preset-notion-serif .cm-header-6,
+body.preset-notion-serif .cm-line.HyperMD-header {
+  font-family: var(--font-text-override), var(--ag-font-notion-serif) !important;
   letter-spacing: -0.015em !important;
   text-shadow: none !important;
   font-variant-numeric: tabular-nums !important;
@@ -112,9 +144,11 @@ body {
 }
 
 /* 引用块文字样式 */
-.markdown-rendered blockquote,
-.markdown-source-view.mod-cm6.is-live-preview .HyperMD-quote {
-  font-family: var(--ag-font-notion-serif) !important;
+body .markdown-rendered blockquote,
+body .markdown-source-view.mod-cm6.is-live-preview .HyperMD-quote,
+body.preset-notion-serif .markdown-rendered blockquote,
+body.preset-notion-serif .markdown-source-view.mod-cm6.is-live-preview .HyperMD-quote {
+  font-family: var(--font-text-override), var(--ag-font-notion-serif) !important;
   line-height: var(--line-height-normal) !important;
   text-shadow: none !important;
   font-variant-numeric: tabular-nums !important;
@@ -122,16 +156,20 @@ body {
 }
 
 /* Callout 标题与内容 */
-.callout,
-.callout-title,
-.callout-content {
-  font-family: var(--ag-font-notion-serif) !important;
+body .callout,
+body .callout-title,
+body .callout-content,
+body.preset-notion-serif .callout,
+body.preset-notion-serif .callout-title,
+body.preset-notion-serif .callout-content {
+  font-family: var(--font-text-override), var(--ag-font-notion-serif) !important;
   font-variant-numeric: tabular-nums !important;
   font-variant-east-asian: full-width !important;
 }
 
 /* 悬浮预览卡保持固定紧凑的高信息密度排版，不随正文行距/段距膨胀 */
-body .popover.hover-popover .markdown-rendered {
+body .popover.hover-popover .markdown-rendered,
+body.preset-notion-serif .popover.hover-popover .markdown-rendered {
   font-size: 13px !important;
   line-height: 1.52 !important;
   margin: 0 !important;
@@ -140,7 +178,12 @@ body .popover.hover-popover .markdown-rendered p,
 body .popover.hover-popover .markdown-rendered li,
 body .popover.hover-popover .markdown-source-view.mod-cm6 .cm-content,
 body .popover.hover-popover .markdown-source-view.mod-cm6 .cm-line,
-body .popover.hover-popover .markdown-source-view.mod-cm6.is-live-preview .HyperMD-quote {
+body .popover.hover-popover .markdown-source-view.mod-cm6.is-live-preview .HyperMD-quote,
+body.preset-notion-serif .popover.hover-popover .markdown-rendered p,
+body.preset-notion-serif .popover.hover-popover .markdown-rendered li,
+body.preset-notion-serif .popover.hover-popover .markdown-source-view.mod-cm6 .cm-content,
+body.preset-notion-serif .popover.hover-popover .markdown-source-view.mod-cm6 .cm-line,
+body.preset-notion-serif .popover.hover-popover .markdown-source-view.mod-cm6.is-live-preview .HyperMD-quote {
   font-size: 13px !important;
   line-height: 1.52 !important;
   margin-block: 0 0.45em !important;
