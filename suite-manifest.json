@@ -1,0 +1,128 @@
+{
+  "name": "obsidian-chuanban-suite",
+  "title": "船板 Obsidian 综合写作与知识工作台（全功能完全版）",
+  "version": "2.0.0",
+  "architecture": "1-full-workbench + 3-decoupled-public-themes",
+  "channels": {
+    "local_and_private_full": {
+      "priority": 1,
+      "description": "本地主环境与私域/网盘完整离线分发包：内置全量字体 (fonts/)、3 套满血皮肤 (themes/)、4 个自研插件 (plugins/)、11 个第三方伴生插件离线包 (vendor-plugins/)、7 个配套片段 (snippets/)、脱敏环境配置 (config/) 与外置 Agent 协作工作流骨架。"
+    },
+    "github_auxiliary": {
+      "priority": 2,
+      "repo": "https://github.com/Anarcadia/obsidian-chuanban-suite",
+      "description": "GitHub 合规辅助发布仓：直接追踪 3 套满血皮肤、4 个自研开源插件、7 个 CSS 片段、脱敏配置与跨平台一键复刻脚本；专有/大体积字体与第三方插件二进制通过 .gitignore 排除，改由本清单及 install_auto.py 外链/官方 ID 按需拉取。"
+    }
+  },
+  "standalone_public_themes": [
+    {
+      "id": "Notion-HC",
+      "public_name": "chuanban-notionlikeHC",
+      "version": "0.3.5",
+      "repo": "https://github.com/Anarcadia/chuanban-notionlikeHC",
+      "local_project": "Factory/projects/chuanban-notionlikeHC"
+    },
+    {
+      "id": "chuanban-green",
+      "public_name": "chuanban-green",
+      "version": "1.1.1",
+      "repo": "https://github.com/Anarcadia/chuanban-highcontrast-green",
+      "local_project": "Factory/projects/chuanban-highcontrast-green"
+    },
+    {
+      "id": "chuanban",
+      "public_name": "chuanban",
+      "version": "1.0.5",
+      "repo": "https://github.com/Anarcadia/obsidian-chuanban-theme",
+      "local_project": "Factory/projects/obsidian-chuanban-theme"
+    }
+  ],
+  "bundled_themes": [
+    {
+      "id": "Notion-HC",
+      "path": "themes/Notion-HC",
+      "version": "0.3.5",
+      "default": true,
+      "notes": "满血版：含专享字体栈与状态栏右侧全宽停靠"
+    },
+    {
+      "id": "chuanban-green",
+      "path": "themes/chuanban-green",
+      "version": "1.1.1",
+      "default": false,
+      "notes": "满血版：松绿记事本，含专享衬线字体栈、自研底栏插件高对比适配与右侧全宽停靠"
+    },
+    {
+      "id": "chuanban",
+      "path": "themes/chuanban",
+      "version": "1.0.5",
+      "default": false,
+      "notes": "满血版：暖白象牙书卷主题，含专享字体栈、自研底栏插件暖纸适配与右侧全宽停靠"
+    }
+  ],
+  "self_plugins": [
+    {
+      "id": "chuanban-preset-switcher",
+      "name": "排版预设切换器 (Chuanban Preset Switcher)",
+      "path": "plugins/chuanban-preset-switcher",
+      "git_tracked": true
+    },
+    {
+      "id": "chuanban-hover-delay",
+      "name": "悬停延迟防误触 (Chuanban Hover Delay)",
+      "path": "plugins/chuanban-hover-delay",
+      "git_tracked": true
+    },
+    {
+      "id": "chuanban-view-mode-bar",
+      "name": "视图模式快捷条 (Chuanban View Mode Bar)",
+      "path": "plugins/chuanban-view-mode-bar",
+      "git_tracked": true
+    },
+    {
+      "id": "chuanban-cn-word-count",
+      "name": "中文字数统计 (Chuanban CN Word Count)",
+      "path": "plugins/chuanban-cn-word-count",
+      "git_tracked": true
+    }
+  ],
+  "vendor_plugins": [
+    "realclaudian",
+    "obsidian-style-settings",
+    "obsidian-icon-folder",
+    "recent-files-obsidian",
+    "notebook-navigator",
+    "obsidian-excalidraw-plugin",
+    "tldraw",
+    "obsidian-minimal-settings",
+    "word-count-calendar",
+    "obsidian-weread-plugin",
+    "scriptnote"
+  ],
+  "snippets": [
+    "preset-notion-serif.css",
+    "writing-zones.css",
+    "hide-properties-in-reading.css",
+    "bases-cards-notion-style.css",
+    "status-bar-dock-right.css",
+    "hide-images-in-explorer.css",
+    "notebook-navigator-hide-header.css"
+  ],
+  "fonts": {
+    "gdrive_folder_url": "https://drive.google.com/drive/folders/1NX92SgVUqtSjWg6bt6sIJXy-cn7J_boC",
+    "local_dir": "fonts",
+    "git_tracked": false,
+    "recommended_families": [
+      "Sarasa Gothic SC / Sarasa UI SC / Sarasa Mono Slab SC",
+      "Anthropic Sans / Anthropic Serif / Anthropic Mono",
+      "Songti SC (macOS) / FZYouSJJW_508R 方正悠宋 508R (Windows)"
+    ]
+  },
+  "explicit_privacy_exclusions": [
+    "私人稿件、书稿与个人业务文档",
+    "个人定制私有提示词与专属人设风格预设",
+    "所有插件目录下的 data.json 运行态缓存、Cookie 与 API Token",
+    "chuanban-blog-studio（强绑 chuanban.cc 个人博客发布管线）",
+    "idea-collector（强绑个人私有 Notion 数据库）"
+  ]
+}

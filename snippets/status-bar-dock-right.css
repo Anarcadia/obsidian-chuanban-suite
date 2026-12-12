@@ -1,0 +1,63 @@
+/* ============================================================================
+ * Status Bar Docked Under Right Sidebar (Full Right-Sidebar Width)
+ * 将 Obsidian 底部状态栏拉满为右侧边栏全宽，并垫在右侧边栏（含 Claudian）正下方。
+ * 右侧边栏收起时自动退回默认右下角悬浮样式。
+ * ============================================================================ */
+
+:root {
+  --ob-right-status-bar-height: 28px;
+}
+
+/* 右侧边栏展开时：声明锚点，并在底部腾出与状态栏等高的空间，避免遮挡 Claudian */
+.workspace-split.mod-right-split:not(.is-sidedock-collapsed) {
+  anchor-name: --ob-right-sidebar;
+  padding-bottom: var(--ob-right-status-bar-height);
+  box-sizing: border-box;
+}
+
+/* 右侧边栏展开时：状态栏对齐右侧边栏左右边界，横贯全宽垫在最底下 */
+body:has(.workspace-split.mod-right-split:not(.is-sidedock-collapsed)) .status-bar {
+  position: fixed;
+  position-anchor: --ob-right-sidebar;
+  left: anchor(left);
+  right: anchor(right);
+  bottom: 0;
+  width: auto;
+  max-width: none;
+  height: var(--ob-right-status-bar-height);
+  min-height: var(--ob-right-status-bar-height);
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 12px;
+  overflow: hidden;
+  white-space: nowrap;
+
+  border-radius: 0;
+  border-top: 1px solid var(--hc-border-structure, var(--background-modifier-border));
+  border-left: 1px solid var(--hc-border-structure, var(--background-modifier-border));
+  border-right: none;
+  border-bottom: none;
+  background-color: var(--hc-sidebar, var(--background-secondary));
+  z-index: 25;
+}
+
+/* 将底栏「X 个笔记属性」精简为固定文案「文章属性」（零闪烁、保留原生点击与显隐逻辑） */
+.status-bar .status-bar-item.plugin-properties {
+  font-size: 0 !important;
+  gap: 0;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.status-bar .status-bar-item.plugin-properties::after {
+  content: "文章属性";
+  font-size: var(--font-adaptive-smallest, 11px);
+  line-height: 1;
+}

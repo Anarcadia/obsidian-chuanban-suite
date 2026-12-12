@@ -1,0 +1,63 @@
+/* ══════════════════════════════════════════════════════
+   写作分区模板 · Writing Zones
+   用法：
+
+     > [!想法]+ 标题     琥珀 · 灯泡
+     > [!草稿]+ 标题     低饱和草绿（护眼）· 铅笔
+     > [!预告]+ 标题     淡灰 · 眼睛
+
+   正文区不用 callout：直接 `## 正文区｜…` 标题 + 纯正文。
+   （[!正文]/main 规则保留为备用，想临时给正文套框时可用。）
+
+   英文别名：idea / draft / next（main 为备用）
+   标题后加 `+` = 可折叠且默认展开；`-` = 默认收起
+   ══════════════════════════════════════════════════════ */
+
+/* ── 各分区配色与图标 ── */
+.callout[data-callout="想法"],
+.callout[data-callout="idea"] {
+  --callout-color: 222, 158, 54;
+  --callout-icon: lightbulb;
+}
+
+.callout[data-callout="草稿"],
+.callout[data-callout="draft"] {
+  --callout-color: 116, 148, 107;   /* 低饱和草绿，不刺眼 */
+  --callout-icon: pencil;
+}
+
+.callout[data-callout="正文"],
+.callout[data-callout="main"] {
+  --callout-color: 74, 144, 228;    /* 备用：正文区现已改为纯文本 */
+  --callout-icon: book-open;
+}
+
+.callout[data-callout="预告"],
+.callout[data-callout="next"] {
+  --callout-color: 145, 145, 145;   /* 淡灰 */
+  --callout-icon: eye;
+}
+
+/* ── 统一分区外观：彩色分区杠 + 淡彩底 + 圆角 ── */
+.callout[data-callout="想法"], .callout[data-callout="idea"],
+.callout[data-callout="草稿"], .callout[data-callout="draft"],
+.callout[data-callout="正文"], .callout[data-callout="main"],
+.callout[data-callout="预告"], .callout[data-callout="next"] {
+  border-left: 4px solid rgb(var(--callout-color));
+  background: rgba(var(--callout-color), 0.1);
+  border-radius: 8px;
+  padding: 0.6em 0.9em;
+}
+
+/* ── 分区标题用分区色加粗 ── */
+.callout[data-callout="想法"] .callout-title-inner,
+.callout[data-callout="idea"]  .callout-title-inner,
+.callout[data-callout="草稿"] .callout-title-inner,
+.callout[data-callout="draft"] .callout-title-inner,
+.callout[data-callout="正文"] .callout-title-inner,
+.callout[data-callout="main"]  .callout-title-inner,
+.callout[data-callout="预告"] .callout-title-inner,
+.callout[data-callout="next"]  .callout-title-inner {
+  color: rgb(var(--callout-color));
+  font-weight: 700;
+}

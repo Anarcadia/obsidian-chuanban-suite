@@ -1,0 +1,9 @@
+{
+  "id": "chuanban-cn-word-count",
+  "name": "中文字数统计 (Chuanban CN Word Count)",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "对标中文 Microsoft Word 口径的字数统计：剔除 Markdown 语法噪声，底栏仅常驻单个字数，点击弹出全套中文字数明细。",
+  "author": "Chuanban",
+  "isDesktopOnly": true
+}

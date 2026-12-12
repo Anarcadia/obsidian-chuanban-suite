@@ -1,7 +1,7 @@
 /* ==============================================================================
    chuanban — Warm Editorial & Long-Form Writing Theme for Obsidian
    Author: chuanban (https://github.com/Anarcadia)
-   Version: 1.0.3
+   Version: 1.0.5
    License: MIT
    Description: 专为小说创作与长篇深度非虚构写作定制的 Obsidian 原生独立主题。
                 融合现代人文编辑室与实体书卷排版哲学，
@@ -1987,4 +1987,154 @@ body .popover.hover-popover .markdown-rendered pre {
   margin-block: 0.45em !important;
   padding: 6px 8px !important;
 }
+
+/* ==============================================================================
+   12. 右下方状态栏：右侧边栏全宽停靠 + 「文章属性」精简 + 三模式/中文统计暖纸适配
+   ============================================================================== */
+
+:root {
+  --ob-right-status-bar-height: 28px;
+}
+
+/* 右侧边栏展开时声明锚点，并在底部腾出与状态栏等高空间，垫在 Claudian 等侧栏面板正下方 */
+.workspace-split.mod-right-split:not(.is-sidedock-collapsed) {
+  anchor-name: --ob-right-sidebar;
+  padding-bottom: var(--ob-right-status-bar-height);
+  box-sizing: border-box;
+}
+
+/* 右侧边栏展开时：状态栏横贯右侧边栏全宽；收起侧栏自动还原 */
+body:has(.workspace-split.mod-right-split:not(.is-sidedock-collapsed)) .status-bar {
+  position: fixed !important;
+  position-anchor: --ob-right-sidebar;
+  left: anchor(left) !important;
+  right: anchor(right) !important;
+  bottom: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  height: var(--ob-right-status-bar-height) !important;
+  min-height: var(--ob-right-status-bar-height) !important;
+  box-sizing: border-box !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  padding: 0 12px !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+
+  border-radius: 0 !important;
+  border-top: 1px solid var(--status-bar-border-color) !important;
+  border-left: 1px solid var(--divider-color) !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  background-color: var(--status-bar-background) !important;
+  color: var(--status-bar-text-color) !important;
+  z-index: 25 !important;
+}
+
+/* 「X 个笔记属性」精简为固定文案「文章属性」（保留原点击与显隐逻辑） */
+.status-bar .status-bar-item.plugin-properties {
+  font-size: 0 !important;
+  gap: 0 !important;
+  height: 20px !important;
+  padding: 0 6px !important;
+  border-radius: 5px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+.status-bar .status-bar-item.plugin-properties::after {
+  content: "文章属性";
+  font-size: 11.5px;
+  line-height: 1;
+}
+
+/* 适配 chuanban-view-mode-bar（底栏左侧三模式平行图标）：暖纸微圆角风格 */
+body.chuanban-view-mode-bar-enabled
+  .status-bar
+  .status-bar-item.chuanban-view-mode-bar
+  > button.chuanban-view-mode-btn {
+  border-radius: 5px !important;
+  color: var(--text-muted) !important;
+  background-color: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+
+body.chuanban-view-mode-bar-enabled
+  .status-bar
+  .status-bar-item.chuanban-view-mode-bar
+  > button.chuanban-view-mode-btn:hover:not(.is-active) {
+  background-color: var(--interactive-hover) !important;
+  border-color: transparent !important;
+  color: var(--text-normal) !important;
+}
+
+body.chuanban-view-mode-bar-enabled
+  .status-bar
+  .status-bar-item.chuanban-view-mode-bar
+  > button.chuanban-view-mode-btn.is-active {
+  background-color: var(--tab-background-active) !important;
+  border: 1px solid var(--status-bar-border-color) !important;
+  color: var(--interactive-accent) !important;
+}
+
+/* 适配 chuanban-cn-word-count（单字数常驻 + 明细浮层）：暖纸微圆角风格 */
+body.chuanban-cn-wc-enabled
+  .status-bar
+  .status-bar-item.chuanban-cn-wc-item {
+  border-radius: 5px !important;
+  color: var(--status-bar-text-color) !important;
+}
+
+body.chuanban-cn-wc-enabled
+  .status-bar
+  .status-bar-item.chuanban-cn-wc-item:hover {
+  background-color: var(--interactive-hover) !important;
+  color: var(--text-normal) !important;
+}
+
+body.chuanban-cn-wc-enabled
+  .status-bar
+  .status-bar-item.chuanban-cn-wc-item.is-open,
+body.chuanban-cn-wc-enabled
+  .status-bar
+  .status-bar-item.chuanban-cn-wc-item.is-selection {
+  background-color: var(--tab-background-active) !important;
+  border-color: var(--status-bar-border-color) !important;
+  color: var(--interactive-accent) !important;
+}
+
+.chuanban-cn-wc-popover {
+  border-radius: 8px !important;
+  border: 1px solid var(--status-bar-border-color) !important;
+  background-color: var(--background-primary) !important;
+  color: var(--text-normal) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12) !important;
+}
+
+.theme-dark .chuanban-cn-wc-popover {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+}
+
+.chuanban-cn-wc-pop-badge {
+  border-radius: 4px !important;
+  border: 1px solid var(--status-bar-border-color) !important;
+  background-color: var(--background-secondary) !important;
+  color: var(--text-muted) !important;
+}
+
+.chuanban-cn-wc-pop-card {
+  border-radius: 6px !important;
+  border: 1px solid var(--status-bar-border-color) !important;
+  background-color: var(--background-secondary) !important;
+}
+
+.chuanban-cn-wc-pop-list {
+  border-top-color: var(--status-bar-border-color) !important;
+  border-bottom-color: var(--status-bar-border-color) !important;
+}
+
 

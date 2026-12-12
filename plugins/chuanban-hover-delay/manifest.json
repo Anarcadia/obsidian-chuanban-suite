@@ -1,0 +1,9 @@
+{
+  "id": "chuanban-hover-delay",
+  "name": "悬浮预览延迟 (Chuanban Hover Delay)",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "调整 Obsidian 鼠标悬停弹出文章预览卡片（Page Preview）的触发延迟时间，避免划过文件列表或链接时过快弹出。",
+  "author": "Chuanban",
+  "isDesktopOnly": true
+}

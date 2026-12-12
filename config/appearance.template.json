@@ -1,0 +1,17 @@
+{
+  "cssTheme": "Notion-HC",
+  "textFontFamily": "Sarasa Gothic SC",
+  "monospaceFontFamily": "Anthropic Mono Web",
+  "interfaceFontFamily": "Sarasa UI SC",
+  "enabledCssSnippets": [
+    "writing-zones",
+    "hide-images-in-explorer",
+    "hide-properties-in-reading",
+    "bases-cards-notion-style",
+    "notebook-navigator-hide-header"
+  ],
+  "nativeMenus": false,
+  "translucency": false,
+  "showRibbon": true,
+  "showViewHeader": true
+}

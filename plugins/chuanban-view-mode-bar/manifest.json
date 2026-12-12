@@ -1,0 +1,9 @@
+{
+  "id": "chuanban-view-mode-bar",
+  "name": "视图模式快捷条 (Chuanban View Mode Bar)",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "隐藏 Markdown 视图右上角重复的模式切换按钮，并将「阅读视图 / 实时预览 / 源码模式」拆分为三个平行图标常驻在底部状态栏中。",
+  "author": "Chuanban",
+  "isDesktopOnly": true
+}

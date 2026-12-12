@@ -1,45 +1,37 @@
 /* ==============================================================================
-   Preset: Notion Desktop Serif Typography (Notion 衬线宋体排版预设)
+   Preset: Notion Desktop Serif Typography (Notion 全衬线书卷模式排版预设)
    Author: chuanban (https://github.com/Anarcadia)
-   Version: 1.0.1
+   Version: 1.2.0
    Description:
-     - 西文/数字：Chuanban Western Sans (严格拉丁/数字 Unicode 隔离，优先 Anthropic Sans / SF Pro Text / Inter)
-     - 中文字体：苹果原生 Songti SC (宋体-简) / Windows SimSun 全角方块网格排布
-     - 排版特性：
-       * 开启 font-variant-east-asian: full-width 与 halt/chws 归零，消除标点挤压与不均断裂
+     - 强制覆写规则：激活后彻底忽略 Obsidian 后台的 --font-text-override（无论后台选了更纱黑体或其他字体，
+       均强制切换为 Notion 全衬线书卷模式）
+     - 西文/数字：Chuanban Western Serif（严格拉丁/数字 Unicode 隔离；本机优先 Anthropic Serif Web Text Light，
+       其他机器优雅回退至 Charter / Source Serif 4 / New York / Georgia / Cambria / Times New Roman）
+     - 中文字体：苹果原生 Songti SC (宋体-简) / STSong / Windows SimSun 全角方块网格排布
+     - 代码区彻底解耦：行内代码与多行代码块严格锁定 var(--font-monospace)，绝不污染英文正文
+     - 排版特性（对齐 Notion 衬线书卷标准）：
+       * 1.68 黄金行高与 0.82em（编辑）/ 1.05em（阅读）舒展段落留白
+       * 开启 font-variant-east-asian: full-width 与 halt/chws/pwid 归零，消除标点挤压
        * 排除弯引号/破折号/省略号的西文抢占，确保中文引号与破折号走全角宋体
        * 开启 font-variant-numeric: tabular-nums，数字等宽对齐
-       * 保持 1.68 行高与 0.82em / 1.05em 舒展段落留白
-       * 兼容 chuanban-preset-switcher (body.preset-notion-serif) 与原生 CSS 片段独立开关高权重覆盖
+       * 取消黑体加粗描边防宋体笔锋发糊
+       * 兼容 chuanban-preset-switcher (body.preset-notion-serif) 与原生 CSS 片段独立开关
    ============================================================================== */
 
 @font-face {
-  font-family: 'Anthropic Sans';
-  src: local('Anthropic Sans Web Text'), local('Anthropic Sans Web Text Regular'), local('AnthropicSansWebVariable-TextRegular'), local('Anthropic Sans Web'), local('Anthropic Sans');
-  font-weight: 300 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Anthropic Sans';
-  src: local('Anthropic Sans Bold'), local('Anthropic Sans Web Bold'), local('Anthropic Sans Web Text'), local('AnthropicSansWebVariable-TextRegular');
-  font-weight: 600 900;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Chuanban Western Sans';
-  src: local('Anthropic Sans Web Text'), local('Anthropic Sans Web Text Regular'), local('AnthropicSansWebVariable-TextRegular'), local('Anthropic Sans Web'), local('Anthropic Sans'), local('SF Pro Text'), local('.AppleSystemUIFont'), local('Inter'), local('Segoe UI'), local('Helvetica Neue'), local('Arial');
+  font-family: 'Chuanban Western Serif';
+  src: local('Anthropic Serif Web Text Light'),
+       local('AnthropicSerifWebWeb-TextLight'),
+       local('Anthropic Serif Web'),
+       local('Anthropic Serif'),
+       local('Charter'),
+       local('Source Serif 4'),
+       local('New York'),
+       local('Georgia'),
+       local('Cambria'),
+       local('Times New Roman');
   unicode-range: U+0000-024F, U+0250-02AF, U+1E00-1EFF, U+2000-2013, U+2015-2017, U+201E-2025, U+2027-206F, U+2070-209F, U+20A0-20CF, U+2100-214F;
-  font-weight: 300 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Chuanban Western Sans';
-  src: local('Anthropic Sans Bold'), local('Anthropic Sans Web Bold'), local('Anthropic Sans Web Text'), local('AnthropicSansWebVariable-TextRegular'), local('SF Pro Text Bold'), local('Inter Bold'), local('Segoe UI Bold'), local('Helvetica Neue Bold'), local('Arial Bold');
-  unicode-range: U+0000-024F, U+0250-02AF, U+1E00-1EFF, U+2000-2013, U+2015-2017, U+201E-2025, U+2027-206F, U+2070-209F, U+20A0-20CF, U+2100-214F;
-  font-weight: 600 900;
+  font-weight: 300 900;
   font-style: normal;
   font-display: swap;
 }
@@ -47,25 +39,35 @@
 body,
 body.preset-notion-serif,
 .preset-notion-serif {
-  --ag-font-notion-serif: 'Chuanban Western Sans', 'Songti SC', 'Songti TC', 'STSong', 'SimSun', 'NSimSun', 'Newsreader', 'Source Serif 4', Georgia, serif;
+  --ag-font-notion-serif: 'Chuanban Western Serif', 'Songti SC', 'Songti TC', 'STSong', 'SimSun', 'NSimSun', 'Source Serif 4', 'Noto Serif CJK SC', Georgia, serif;
   --font-text-theme: var(--ag-font-notion-serif);
-  --font-text: var(--font-text-override), var(--ag-font-notion-serif);
+  --font-text: var(--ag-font-notion-serif);
   --line-height-normal: 1.68;
   --p-spacing: 1.05em;
 }
 
-/* 核心阅读与编辑正文（同时覆盖片段独立开启与 body.preset-notion-serif 高特异度场景，排除代码块） */
+/* Style Settings 切到“纯宋体贯通”时，连西文也跟随默认衬线宋体 */
+body.nhc-font-serif-songti,
+body.nhc-font-serif-songti.preset-notion-serif {
+  --ag-font-notion-serif: 'Songti SC', 'Songti TC', 'STSong', 'SimSun', 'NSimSun', 'Noto Serif CJK SC', Georgia, serif;
+}
+
+/* 核心阅读与编辑正文（强制覆写，不带 --font-text-override，确保后台黑体设置不影响书卷模式） */
 body .markdown-rendered,
 body .markdown-source-view.mod-cm6 .cm-content,
 body .markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-codeblock),
+body .markdown-rendered table,
+body .cm-table-widget .table-cell-wrapper,
 body.preset-notion-serif .markdown-rendered,
 body.preset-notion-serif .markdown-source-view.mod-cm6 .cm-content,
 body.preset-notion-serif .markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-codeblock),
+body.preset-notion-serif .markdown-rendered table,
+body.preset-notion-serif .cm-table-widget .table-cell-wrapper,
 .preset-notion-serif.markdown-rendered,
 .preset-notion-serif .markdown-rendered,
 .preset-notion-serif .markdown-source-view.mod-cm6 .cm-content,
 .preset-notion-serif .markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-codeblock) {
-  font-family: var(--font-text-override), var(--ag-font-notion-serif) !important;
+  font-family: var(--ag-font-notion-serif) !important;
   line-height: var(--line-height-normal) !important;
   letter-spacing: normal !important;
   text-shadow: none !important;
@@ -74,10 +76,20 @@ body.preset-notion-serif .markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-cod
   font-feature-settings: "tnum" 1, "halt" 0, "chws" 0, "pwid" 0 !important;
 }
 
-/* 锁定多行代码块维持等宽字体 */
+/* 彻底解耦代码字体：多行代码块与行内代码严格维持等宽字体 (--font-monospace) */
+body .markdown-rendered pre,
+body .markdown-rendered pre code,
+body .markdown-rendered :not(pre) > code,
 body .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock,
-body.preset-notion-serif .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
+body .markdown-source-view.mod-cm6 .cm-inline-code,
+body.preset-notion-serif .markdown-rendered pre,
+body.preset-notion-serif .markdown-rendered pre code,
+body.preset-notion-serif .markdown-rendered :not(pre) > code,
+body.preset-notion-serif .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock,
+body.preset-notion-serif .markdown-source-view.mod-cm6 .cm-inline-code {
   font-family: var(--font-monospace) !important;
+  font-variant-east-asian: normal !important;
+  font-feature-settings: normal !important;
 }
 
 .theme-dark .markdown-rendered,
@@ -109,16 +121,20 @@ body.preset-notion-serif .cm-line.HyperMD-list-line {
   padding-bottom: 0.35em !important;
 }
 
-/* 阅读视图段落上下间距 */
+/* 阅读视图段落与列表间距 */
 body .markdown-rendered p,
-body .markdown-rendered li,
-body.preset-notion-serif .markdown-rendered p,
-body.preset-notion-serif .markdown-rendered li {
+body.preset-notion-serif .markdown-rendered p {
   line-height: var(--line-height-normal) !important;
   margin-block: 0 var(--p-spacing, 1.05em) !important;
 }
 
-/* 标题体系继承西文无衬线 + 宋体 */
+body .markdown-rendered li,
+body.preset-notion-serif .markdown-rendered li {
+  line-height: var(--line-height-normal) !important;
+  margin-block: 0 0.5em !important;
+}
+
+/* 标题体系强制全衬线（Anthropic Serif + 宋体-简，克制书卷字重 700） */
 body .inline-title,
 body .markdown-rendered h1, body .cm-header-1,
 body .markdown-rendered h2, body .cm-header-2,
@@ -135,7 +151,8 @@ body.preset-notion-serif .markdown-rendered h4, body.preset-notion-serif .cm-hea
 body.preset-notion-serif .markdown-rendered h5, body.preset-notion-serif .cm-header-5,
 body.preset-notion-serif .markdown-rendered h6, body.preset-notion-serif .cm-header-6,
 body.preset-notion-serif .cm-line.HyperMD-header {
-  font-family: var(--font-text-override), var(--ag-font-notion-serif) !important;
+  font-family: var(--ag-font-notion-serif) !important;
+  font-weight: 700 !important;
   letter-spacing: -0.015em !important;
   text-shadow: none !important;
   font-variant-numeric: tabular-nums !important;
@@ -143,12 +160,21 @@ body.preset-notion-serif .cm-line.HyperMD-header {
   font-feature-settings: "tnum" 1, "halt" 0, "chws" 0 !important;
 }
 
+/* 书卷模式粗体：去掉黑体润墨描边，避免宋体笔锋糊墨 */
+body .markdown-rendered strong,
+body .markdown-source-view.mod-cm6 .cm-strong,
+body.preset-notion-serif .markdown-rendered strong,
+body.preset-notion-serif .markdown-source-view.mod-cm6 .cm-strong {
+  font-weight: 700 !important;
+  -webkit-text-stroke: 0px transparent !important;
+}
+
 /* 引用块文字样式 */
 body .markdown-rendered blockquote,
 body .markdown-source-view.mod-cm6.is-live-preview .HyperMD-quote,
 body.preset-notion-serif .markdown-rendered blockquote,
 body.preset-notion-serif .markdown-source-view.mod-cm6.is-live-preview .HyperMD-quote {
-  font-family: var(--font-text-override), var(--ag-font-notion-serif) !important;
+  font-family: var(--ag-font-notion-serif) !important;
   line-height: var(--line-height-normal) !important;
   text-shadow: none !important;
   font-variant-numeric: tabular-nums !important;
@@ -162,7 +188,7 @@ body .callout-content,
 body.preset-notion-serif .callout,
 body.preset-notion-serif .callout-title,
 body.preset-notion-serif .callout-content {
-  font-family: var(--font-text-override), var(--ag-font-notion-serif) !important;
+  font-family: var(--ag-font-notion-serif) !important;
   font-variant-numeric: tabular-nums !important;
   font-variant-east-asian: full-width !important;
 }

@@ -1,0 +1,47 @@
+/* ============================================================================
+   Bases Cards 视图：类 Notion Gallery 卡片优化（极简原生方案）
+   - 标题支持最多 3 行完整换行展示，Obsidian 虚拟滚动器自动读取高度撑开卡片
+   - 封面图区域保持清晰底边分割线与舒适卡片留白
+   ============================================================================ */
+
+/* 卡片整体上下留白略微舒展 */
+.bases-cards-item {
+  padding-top: 8px;
+  padding-bottom: 10px;
+}
+
+/* 封面区与标题区的轻分割线（兼容所有主题） */
+.bases-cards-item .bases-cards-cover {
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+/* 标题容器提供上下留白，避免 -webkit-line-clamp 底部露字 */
+.bases-cards-property.mod-title {
+  padding-top: 4px;
+  padding-bottom: 2px;
+  box-sizing: border-box;
+}
+
+/* 标题本体：固定 3 行高度（与虚拟滚动 tester 像素级对齐）+ 优雅折行省略 */
+.bases-cards-property.mod-title .bases-cards-line {
+  font-size: 14px;
+  line-height: 1.45;
+  height: calc(3 * 1.45em);
+  padding: 0 10px;
+  box-sizing: border-box;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 若标题属性渲染为链接（如 file.link），同样允许折行 */
+.bases-cards-property.mod-title .bases-cards-line a {
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}

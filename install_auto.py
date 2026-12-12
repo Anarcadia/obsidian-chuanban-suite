@@ -174,16 +174,33 @@ def file_sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+SUITE_THEMES = ("Notion-HC", "chuanban-green", "chuanban")
+SELF_PLUGINS = (
+    "chuanban-preset-switcher",
+    "chuanban-hover-delay",
+    "chuanban-view-mode-bar",
+    "chuanban-cn-word-count",
+)
+DEFAULT_ENABLED_SNIPPETS = (
+    "writing-zones",
+    "hide-properties-in-reading",
+    "bases-cards-notion-style",
+)
+
+
 def preflight_suite(suite_dir: Path) -> List[str]:
     """Verify all required suite assets exist before touching any user files."""
     required = [
-        suite_dir / "theme" / "chuanban" / "theme.css",
-        suite_dir / "theme" / "chuanban" / "manifest.json",
-        suite_dir / "plugins" / "chuanban-preset-switcher" / "main.js",
-        suite_dir / "plugins" / "chuanban-preset-switcher" / "manifest.json",
+        suite_dir / "suite-manifest.json",
         suite_dir / "snippets" / "preset-notion-serif.css",
         suite_dir / "config" / "page-preview.json",
     ]
+    for tid in SUITE_THEMES:
+        required.append(suite_dir / "themes" / tid / "theme.css")
+        required.append(suite_dir / "themes" / tid / "manifest.json")
+    for pid in SELF_PLUGINS:
+        required.append(suite_dir / "plugins" / pid / "main.js")
+        required.append(suite_dir / "plugins" / pid / "manifest.json")
     missing = [str(p.relative_to(suite_dir)) for p in required if not p.is_file() or p.stat().st_size == 0]
     return missing
 
@@ -384,32 +401,36 @@ def write_json_atomic(path: Path, data: Any) -> None:
     os.replace(tmp, path)
 
 
-def verify_vault_installation(vault_path: Path) -> Tuple[bool, List[str]]:
-    """Verify all 5 asset files and 3 JSON configs in a vault."""
+def verify_vault_installation(vault_path: Path, expected_theme: Optional[str] = None) -> Tuple[bool, List[str]]:
+    """Verify all 3 bundled themes, 4 self plugins, core snippet, and JSON configs in a vault."""
     obs_dir = vault_path / ".obsidian"
     errors: List[str] = []
-    required_files = [
-        obs_dir / "themes" / "chuanban" / "theme.css",
-        obs_dir / "themes" / "chuanban" / "manifest.json",
-        obs_dir / "plugins" / "chuanban-preset-switcher" / "main.js",
-        obs_dir / "plugins" / "chuanban-preset-switcher" / "manifest.json",
-        obs_dir / "snippets" / "preset-notion-serif.css",
-    ]
+    required_files = [obs_dir / "snippets" / "preset-notion-serif.css"]
+    for tid in SUITE_THEMES:
+        required_files.append(obs_dir / "themes" / tid / "theme.css")
+        required_files.append(obs_dir / "themes" / tid / "manifest.json")
+    for pid in SELF_PLUGINS:
+        required_files.append(obs_dir / "plugins" / pid / "main.js")
+        required_files.append(obs_dir / "plugins" / pid / "manifest.json")
     for rf in required_files:
         if not rf.is_file() or rf.stat().st_size == 0:
             errors.append(f"Missing or empty file: {rf}")
 
     try:
         app_data = read_json_safe(obs_dir / "appearance.json", dict, dict)
-        if app_data.get("cssTheme") != "chuanban":
-            errors.append(f"appearance.json cssTheme is '{app_data.get('cssTheme')}' (expected 'chuanban')")
+        cur_theme = app_data.get("cssTheme")
+        if expected_theme and cur_theme != expected_theme:
+            errors.append(f"appearance.json cssTheme is '{cur_theme}' (expected '{expected_theme}')")
+        elif cur_theme not in SUITE_THEMES:
+            errors.append(f"appearance.json cssTheme is '{cur_theme}' (expected one of {SUITE_THEMES})")
     except Exception as e:
         errors.append(str(e))
 
     try:
         cp_data = read_json_safe(obs_dir / "community-plugins.json", list, list)
-        if "chuanban-preset-switcher" not in cp_data:
-            errors.append("community-plugins.json does not contain 'chuanban-preset-switcher'")
+        for pid in SELF_PLUGINS:
+            if pid not in cp_data:
+                errors.append(f"community-plugins.json does not contain '{pid}'")
     except Exception as e:
         errors.append(str(e))
 
@@ -419,6 +440,7 @@ def verify_vault_installation(vault_path: Path) -> Tuple[bool, List[str]]:
 def install_to_vault(
     suite_dir: Path,
     vault_path: Path,
+    target_theme: Optional[str] = None,
     default_preset: Optional[str] = None,
     dry_run: bool = False,
 ) -> Dict[str, Any]:
@@ -476,25 +498,49 @@ def install_to_vault(
         return result
 
     try:
-        # 1. Copy Theme
-        theme_dest = obs_dir / "themes" / "chuanban"
-        theme_dest.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(suite_dir / "theme" / "chuanban" / "theme.css", theme_dest / "theme.css")
-        shutil.copy2(suite_dir / "theme" / "chuanban" / "manifest.json", theme_dest / "manifest.json")
-        print(f"   [OK] Deployed theme -> {theme_dest}")
+        # 1. Copy All 3 Full-Edition Themes
+        for tid in SUITE_THEMES:
+            theme_dest = obs_dir / "themes" / tid
+            theme_dest.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(suite_dir / "themes" / tid / "theme.css", theme_dest / "theme.css")
+            shutil.copy2(suite_dir / "themes" / tid / "manifest.json", theme_dest / "manifest.json")
+        print(f"   [OK] Deployed 3 full-edition themes ({', '.join(SUITE_THEMES)}) -> {obs_dir / 'themes'}")
 
-        # 2. Copy Plugin (chuanban-preset-switcher)
-        plugin_dest = obs_dir / "plugins" / "chuanban-preset-switcher"
-        plugin_dest.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(suite_dir / "plugins" / "chuanban-preset-switcher" / "main.js", plugin_dest / "main.js")
-        shutil.copy2(suite_dir / "plugins" / "chuanban-preset-switcher" / "manifest.json", plugin_dest / "manifest.json")
-        print(f"   [OK] Deployed plugin '排版预设切换器 (Chuanban Preset Switcher)' -> {plugin_dest}")
+        # 2. Copy 4 Self-Authored Plugins + Any Bundled Offline Vendor Plugins (never overwrite user's data.json)
+        deployed_plugin_ids: List[str] = []
+        for pid in SELF_PLUGINS:
+            p_src = suite_dir / "plugins" / pid
+            p_dst = obs_dir / "plugins" / pid
+            p_dst.mkdir(parents=True, exist_ok=True)
+            for fn in ("main.js", "manifest.json", "styles.css"):
+                if (p_src / fn).is_file():
+                    shutil.copy2(p_src / fn, p_dst / fn)
+            deployed_plugin_ids.append(pid)
+        print(f"   [OK] Deployed {len(SELF_PLUGINS)} self-authored plugins -> {obs_dir / 'plugins'}")
 
-        # 3. Copy Snippet (preset-notion-serif.css)
+        vendor_root = suite_dir / "vendor-plugins"
+        vendor_deployed: List[str] = []
+        if vendor_root.is_dir():
+            for v_src in sorted(vendor_root.iterdir()):
+                if not v_src.is_dir() or not (v_src / "main.js").is_file():
+                    continue
+                v_dst = obs_dir / "plugins" / v_src.name
+                v_dst.mkdir(parents=True, exist_ok=True)
+                for item in v_src.iterdir():
+                    if item.is_file() and item.name != "data.json":
+                        shutil.copy2(item, v_dst / item.name)
+                vendor_deployed.append(v_src.name)
+            if vendor_deployed:
+                print(f"   [OK] Deployed {len(vendor_deployed)} offline companion vendor plugins -> {obs_dir / 'plugins'}")
+
+        # 3. Copy All Companion CSS Snippets
         snippet_dest = obs_dir / "snippets"
         snippet_dest.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(suite_dir / "snippets" / "preset-notion-serif.css", snippet_dest / "preset-notion-serif.css")
-        print(f"   [OK] Deployed companion snippet -> {snippet_dest / 'preset-notion-serif.css'}")
+        snippet_count = 0
+        for s_file in sorted((suite_dir / "snippets").glob("*.css")):
+            shutil.copy2(s_file, snippet_dest / s_file.name)
+            snippet_count += 1
+        print(f"   [OK] Deployed {snippet_count} companion CSS snippets -> {snippet_dest}")
 
         # 4. Timestamped backups before modifying any JSON config
         for cfg_file in (app_path, cp_path, pp_path):
@@ -524,30 +570,42 @@ def install_to_vault(
             print("   [OK] Enabled core 'page-preview' plugin in core-plugins.json")
 
         # 6. Merge appearance.json non-destructively
-        app_data["cssTheme"] = "chuanban"
+        chosen_theme = target_theme
+        if not chosen_theme:
+            existing_theme = app_data.get("cssTheme")
+            chosen_theme = existing_theme if existing_theme in SUITE_THEMES else "Notion-HC"
+        app_data["cssTheme"] = chosen_theme
         app_data.setdefault("showRibbon", True)
         snippets = app_data.get("enabledCssSnippets", [])
         if not isinstance(snippets, list):
             snippets = []
+        for def_snip in DEFAULT_ENABLED_SNIPPETS:
+            if (snippet_dest / f"{def_snip}.css").is_file() and def_snip not in snippets:
+                snippets.append(def_snip)
         if default_preset == "serif" and "preset-notion-serif" not in snippets:
             snippets.append("preset-notion-serif")
         elif default_preset == "typewriter" and "preset-notion-serif" in snippets:
             snippets.remove("preset-notion-serif")
         app_data["enabledCssSnippets"] = snippets
         write_json_atomic(app_path, app_data)
-        print("   [OK] Activated 'chuanban' theme in appearance.json")
+        print(f"   [OK] Activated '{chosen_theme}' theme in appearance.json (all 3 themes pre-installed)")
 
-        # 7. Append chuanban-preset-switcher to community-plugins.json (strict superset guarantee)
+        # 7. Append self-plugins (+ core vendor plugins when present offline) to community-plugins.json
         original_plugins_set = set(cp_data)
-        if "chuanban-preset-switcher" not in cp_data:
-            cp_data.append("chuanban-preset-switcher")
+        to_enable = list(SELF_PLUGINS)
+        for core_vp in ("realclaudian", "obsidian-style-settings", "obsidian-icon-folder", "recent-files-obsidian"):
+            if core_vp in vendor_deployed:
+                to_enable.append(core_vp)
+        for pid in to_enable:
+            if pid not in cp_data:
+                cp_data.append(pid)
         if not original_plugins_set.issubset(set(cp_data)):
             raise RuntimeError("Internal safety check failed: community-plugins list would lose existing entries!")
         write_json_atomic(cp_path, cp_data)
-        print("   [OK] Enabled 'chuanban-preset-switcher' in community-plugins.json")
+        print(f"   [OK] Enabled suite plugins in community-plugins.json ({', '.join(to_enable)})")
 
         # 8. Post-install verification on this vault
-        ok, verify_errors = verify_vault_installation(vault_path)
+        ok, verify_errors = verify_vault_installation(vault_path, expected_theme=chosen_theme)
         if not ok:
             result["status"] = "fail"
             result["error"] = "; ".join(verify_errors)
@@ -567,12 +625,18 @@ def install_to_vault(
 def main() -> None:
     configure_utf8_stdio()
 
-    parser = argparse.ArgumentParser(description="chuanban Obsidian Full Suite Auto-Installer (v1.1.0)")
+    parser = argparse.ArgumentParser(description="chuanban Obsidian Full Workbench Auto-Installer (v2.0.0)")
     parser.add_argument("vaults", nargs="*", help="Explicit Obsidian vault paths (if omitted, targets currently open vaults, or use --all)")
     parser.add_argument(
         "--all",
         action="store_true",
         help="Install to ALL discovered vaults (including closed vaults)",
+    )
+    parser.add_argument(
+        "--theme",
+        choices=list(SUITE_THEMES),
+        default=None,
+        help="Initial theme to activate ('Notion-HC', 'chuanban-green', or 'chuanban'; all 3 are installed)",
     )
     parser.add_argument(
         "--preset",
@@ -683,7 +747,7 @@ def main() -> None:
 
     vault_results: List[Dict[str, Any]] = []
     for vp in target_vaults:
-        res = install_to_vault(suite_dir, vp, default_preset=args.preset, dry_run=args.dry_run)
+        res = install_to_vault(suite_dir, vp, target_theme=args.theme, default_preset=args.preset, dry_run=args.dry_run)
         vault_results.append(res)
 
     ok_vaults = [r for r in vault_results if r["status"] == "ok"]
@@ -716,7 +780,7 @@ def main() -> None:
     if overall_status == "ok":
         print(
             f"[SUCCESS] Configured {len(ok_vaults)} Obsidian vault(s). "
-            "Theme 'chuanban' & plugin '排版预设切换器 (Chuanban Preset Switcher)' are active."
+            "All 3 full-edition themes & 4 self-authored workbench plugins are deployed."
         )
     elif overall_status == "partial":
         print(

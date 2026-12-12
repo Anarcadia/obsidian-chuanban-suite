@@ -1,0 +1,5 @@
+{
+  "cliPath": "<AUTO_INJECTED_BY_INSTALLER>",
+  "defaultAgent": "claude",
+  "note": "Sanitized template — installer injects local claude/codex binary path without personal tokens or session history."
+}

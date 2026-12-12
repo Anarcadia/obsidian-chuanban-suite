@@ -1,0 +1,15 @@
+/* 仅在左侧文件列表中隐藏常见图片附件（不区分大小写，不影响正文显示、链接引用与搜索） */
+.workspace-leaf-content[data-type="file-explorer"] .nav-file:has(> .nav-file-title[data-path$=".png" i]),
+.workspace-leaf-content[data-type="file-explorer"] .nav-file:has(> .nav-file-title[data-path$=".jpg" i]),
+.workspace-leaf-content[data-type="file-explorer"] .nav-file:has(> .nav-file-title[data-path$=".jpeg" i]),
+.workspace-leaf-content[data-type="file-explorer"] .nav-file:has(> .nav-file-title[data-path$=".webp" i]),
+.workspace-leaf-content[data-type="file-explorer"] .nav-file:has(> .nav-file-title[data-path$=".gif" i]),
+.workspace-leaf-content[data-type="file-explorer"] .nav-file:has(> .nav-file-title[data-path$=".svg" i]),
+.workspace-leaf-content[data-type="file-explorer"] .nav-file:has(> .nav-file-title[data-path$=".bmp" i]),
+.workspace-leaf-content[data-type="file-explorer"] .nav-file:has(> .nav-file-title[data-path$=".avif" i]),
+.workspace-leaf-content[data-type="file-explorer"] .nav-file:has(> .nav-file-title[data-path$=".heic" i]),
+.workspace-leaf-content[data-type="file-explorer"] .nav-file:has(> .nav-file-title[data-path$=".tif" i]),
+.workspace-leaf-content[data-type="file-explorer"] .nav-file:has(> .nav-file-title[data-path$=".tiff" i]),
+.workspace-leaf-content[data-type="file-explorer"] .nav-file:has(> .nav-file-title[data-path$=".ico" i]) {
+  display: none !important;
+}

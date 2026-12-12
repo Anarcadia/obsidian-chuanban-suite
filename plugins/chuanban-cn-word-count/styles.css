@@ -1,0 +1,161 @@
+/* ============================================================================
+ * Chuanban CN Word Count
+ * 隐藏 Obsidian 原生 word-count，底栏仅常驻单数字，点击弹出 Notion-HC 详情卡片
+ * ============================================================================ */
+
+/* 隐藏原生英文思维字数统计 */
+body.chuanban-cn-wc-enabled
+  .status-bar
+  .status-bar-item.plugin-word-count {
+  display: none !important;
+}
+
+/* 保证同步图标始终贴在最右侧 */
+body.chuanban-cn-wc-enabled
+  .status-bar
+  .status-bar-item.plugin-sync {
+  order: 20;
+}
+
+/* 底栏常驻单数字按钮 */
+body.chuanban-cn-wc-enabled
+  .status-bar
+  .status-bar-item.chuanban-cn-wc-item {
+  order: 5;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: var(--hc-ink-muted, var(--text-muted));
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 80ms ease, border-color 80ms ease, color 80ms ease;
+}
+
+body.chuanban-cn-wc-enabled
+  .status-bar
+  .status-bar-item.chuanban-cn-wc-item.is-hidden {
+  display: none !important;
+}
+
+body.chuanban-cn-wc-enabled
+  .status-bar
+  .status-bar-item.chuanban-cn-wc-item:hover {
+  background-color: var(--hc-surface-hover, var(--background-modifier-hover)) !important;
+  color: var(--hc-ink-primary, var(--text-normal));
+}
+
+body.chuanban-cn-wc-enabled
+  .status-bar
+  .status-bar-item.chuanban-cn-wc-item.is-open,
+body.chuanban-cn-wc-enabled
+  .status-bar
+  .status-bar-item.chuanban-cn-wc-item.is-selection {
+  background-color: var(--hc-surface-active, var(--background-modifier-active-hover)) !important;
+  border-color: var(--hc-border-strong, var(--background-modifier-border-focus));
+  color: var(--hc-ink-primary, var(--text-normal));
+}
+
+/* 详情浮层：对齐 Notion-HC / coss ui 高对比卡片规范 */
+.chuanban-cn-wc-popover {
+  position: fixed;
+  z-index: 60;
+  width: 248px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--hc-border-modal, var(--background-modifier-border-hover));
+  background-color: var(--hc-surface-popover, var(--background-primary));
+  color: var(--hc-ink-primary, var(--text-normal));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  font-family: var(--font-interface);
+  font-size: 12px;
+  line-height: 1.4;
+  user-select: none;
+}
+
+.chuanban-cn-wc-pop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.chuanban-cn-wc-pop-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--hc-ink-primary, var(--text-normal));
+}
+
+.chuanban-cn-wc-pop-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid var(--hc-border-structure, var(--background-modifier-border));
+  background-color: var(--hc-sidebar, var(--background-secondary));
+  color: var(--hc-ink-muted, var(--text-muted));
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.chuanban-cn-wc-pop-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.chuanban-cn-wc-pop-card {
+  padding: 8px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--hc-border-structure, var(--background-modifier-border));
+  background-color: var(--hc-sidebar, var(--background-secondary));
+}
+
+.chuanban-cn-wc-pop-card-val {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--hc-ink-primary, var(--text-normal));
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 2px;
+}
+
+.chuanban-cn-wc-pop-card-lbl {
+  font-size: 10.5px;
+  color: var(--hc-ink-muted, var(--text-muted));
+}
+
+.chuanban-cn-wc-pop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 0;
+  border-top: 1px solid var(--hc-border-subtle, var(--background-modifier-border));
+  border-bottom: 1px solid var(--hc-border-subtle, var(--background-modifier-border));
+}
+
+.chuanban-cn-wc-pop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chuanban-cn-wc-pop-key {
+  color: var(--hc-ink-muted, var(--text-muted));
+}
+
+.chuanban-cn-wc-pop-val {
+  color: var(--hc-ink-primary, var(--text-normal));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.chuanban-cn-wc-pop-foot {
+  margin-top: 8px;
+  font-size: 10.5px;
+  color: var(--hc-ink-muted, var(--text-faint));
+}

@@ -1,0 +1,4 @@
+/* 阅读视图下隐藏顶部文档属性（Properties / Metadata），编辑模式（实时预览/源码）正常显示 */
+.markdown-reading-view .metadata-container {
+    display: none !important;
+}

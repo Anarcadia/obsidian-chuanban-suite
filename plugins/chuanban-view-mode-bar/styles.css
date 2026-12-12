@@ -1,0 +1,108 @@
+/* ============================================================================
+ * Chuanban View Mode Bar
+ * 1) 隐藏 Markdown 正文右上角重复的阅读/编辑视图切换按钮
+ * 2) 隐藏状态栏原生单一 editor-status 按钮
+ * 3) 将三种模式图标平行排布在状态栏左侧，严格对齐 Notion-HC 双态正交视觉规范
+ * ============================================================================ */
+
+/* 隐藏正文页面右上角阅读/编辑切换图标 */
+body.chuanban-view-mode-bar-enabled
+  .workspace-leaf-content[data-type="markdown"]
+  .view-actions
+  .view-action:is(
+    :has(> svg.lucide-book-open),
+    :has(> svg.lucide-edit-3),
+    :has(> svg.lucide-pencil),
+    :has(> svg.lucide-pen-line)
+  ) {
+  display: none !important;
+}
+
+/* 隐藏状态栏原生单个编辑模式菜单按钮，避免重复 */
+body.chuanban-view-mode-bar-enabled
+  .status-bar
+  .status-bar-item.plugin-editor-status {
+  display: none !important;
+}
+
+/* 三模式平行图标容器：置于底栏最左侧，与右侧统计信息形成清爽左右分区 */
+body.chuanban-view-mode-bar-enabled
+  .status-bar
+  .status-bar-item.chuanban-view-mode-bar {
+  order: -10;
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  height: 100%;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+body.chuanban-view-mode-bar-enabled
+  .status-bar
+  .status-bar-item.chuanban-view-mode-bar.is-hidden {
+  display: none !important;
+}
+
+/* 未激活态：无边框、透明底、柔和灰图标（覆盖主题全局 button 边框） */
+body.chuanban-view-mode-bar-enabled
+  .status-bar
+  .status-bar-item.chuanban-view-mode-bar
+  > button.chuanban-view-mode-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent !important;
+  border-radius: 5px !important;
+  background-color: transparent !important;
+  color: var(--hc-ink-muted, var(--text-muted)) !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: background-color 80ms ease, border-color 80ms ease, color 80ms ease;
+}
+
+body.chuanban-view-mode-bar-enabled
+  .status-bar
+  .status-bar-item.chuanban-view-mode-bar
+  > button.chuanban-view-mode-btn
+  svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 1.85;
+}
+
+/* 悬停态：实底填充，无边框 */
+body.chuanban-view-mode-bar-enabled
+  .status-bar
+  .status-bar-item.chuanban-view-mode-bar
+  > button.chuanban-view-mode-btn:hover:not(.is-active) {
+  background-color: var(--hc-surface-hover, var(--background-modifier-hover)) !important;
+  border-color: transparent !important;
+  color: var(--hc-ink-primary, var(--text-normal)) !important;
+}
+
+/* 当前激活模式：对齐 Notion-HC 暖灰底 + 1px 高对比实线框 */
+body.chuanban-view-mode-bar-enabled
+  .status-bar
+  .status-bar-item.chuanban-view-mode-bar
+  > button.chuanban-view-mode-btn.is-active {
+  background-color: var(--hc-surface-active, var(--background-modifier-active-hover)) !important;
+  border: 1px solid var(--hc-border-strong, var(--background-modifier-border-focus)) !important;
+  color: var(--hc-ink-primary, var(--text-normal)) !important;
+}
+
+body.chuanban-view-mode-bar-enabled
+  .status-bar
+  .status-bar-item.chuanban-view-mode-bar
+  > button.chuanban-view-mode-btn:focus-visible {
+  outline: 1.5px solid var(--interactive-accent);
+  outline-offset: 1px;
+}

@@ -11,14 +11,14 @@ module.exports = class ChuanbanPresetSwitcherPlugin extends Plugin {
     });
 
     // 1. 在左侧功能区 (Ribbon) 注册一键切换按钮
-    this.ribbonIconEl = this.addRibbonIcon('book-open', '一键切换排版预设 (打字机体 ⇄ Notion衬线)', () => {
+    this.ribbonIconEl = this.addRibbonIcon('book-open', '一键切换排版预设 (默认黑体 ⇄ Notion 全衬线书卷模式)', () => {
       this.togglePreset();
     });
 
     // 2. 注册命令面板动作 (支持在 设置 -> 快捷键 中自由绑定)
     this.addCommand({
       id: 'toggle-typography-preset',
-      name: '切换排版预设 (Toggle Preset: Anti打字机体 ⇄ Notion衬线宋体)',
+      name: '切换排版预设 (Toggle Preset: 默认黑体 ⇄ Notion 全衬线书卷模式)',
       callback: () => this.togglePreset()
     });
   }
@@ -47,9 +47,9 @@ module.exports = class ChuanbanPresetSwitcherPlugin extends Plugin {
     }
 
     if (nextState) {
-      new Notice('🖋️ 已切换为：Notion 衬线宋体预设\n(西文无衬线 + 全角宋体-简 · 1.68行高 · 0.82em/1.05em段距)', 3200);
+      new Notice('🖋️ 已切换为：Notion 全衬线书卷模式\n(Anthropic Serif 西文衬线 + 全角宋体-简 · 1.68行高 · 强制覆写不受后台字体影响)', 3200);
     } else {
-      new Notice('⌨️ 已切换为：Anti 更纱打字机体预设\n(Sarasa Mono Slab SC · 1.78行高 · 0.38em/0.95em段距 · 0.25px润墨)', 3200);
+      new Notice('Aa 已切回：默认黑体排版模式\n(更纱黑体 / 跟随后台外观字体配置 · 1.72行高)', 3200);
     }
   }
 };

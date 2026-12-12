@@ -1,0 +1,8 @@
+.workspace-tabs:has(.workspace-leaf-content[data-type="notebook-navigator"]) > .workspace-tab-header-container,
+.workspace-leaf-content[data-type="notebook-navigator"] > .view-header {
+  display: none !important;
+}
+
+.workspace-leaf-content[data-type="notebook-navigator"] > .view-content {
+  padding-top: 0 !important;
+}
