@@ -19,5 +19,11 @@
    - 推送 GitHub 前必须运行 `python3 scripts/check_compliance.py --mode github`：
      - **严禁入库**：`fonts/`（及任意 `.ttf`/`.ttc`/`.otf` 字体二进制）、`vendor-plugins/`（第三方插件构建产物）、`dist/*.zip`、任何插件的 `data.json` 运行时缓存、`sync.local.sh`、本机绝对用户路径（`/Users/<username>`）与任何 API Key / Token。
      - **外链与清单解耦**：字体由 `install_auto.py` 通过 Google Drive 公开共享源（带 SHA-256 校验）自动拉取；第三方插件通过 `suite-manifest.json` 声明官方 ID。
-3. **固定排除的个人隐私与强绑定项**：
-   - 私人稿件与项目文件、个人特调私有提示词、`chuanban-blog-studio`（强绑个人博客发布管线）、`idea-collector`（强绑私人 Notion 库）。
+## 工作台 3.0 演进与 Storydesk 交互式同步（硬性引用）
+
+- **不用脚本写死**：由于 `Storydesk` 处于高频迭代与结构演进期，凡需将 `Storydesk` 的新目录结构、方法论文档、模板或 Skill 同步至本工程及下游分流仓库（含对外公开版、私有全功能版与定期剥离的纯文本方法论精简版），**必须先读取并严格遵循** [Storydesk工作台同步规则](../../../GUIDE/Agent规则/Storydesk工作台同步规则.md)。
+- **强制交互确认**：每次同步前必须先实地盘点 `Storydesk` 最新变化、拟定筛选与分流清单并与船板交流确认拍板，**严禁不经沟通直接闷头搬运或推送**。
+
+## 固定排除的个人隐私与强绑定项
+
+- 私人书稿与构思项目正文、所有插件 `data.json` 运行态缓存与 API Key、`chuanban-blog-studio`（强绑个人博客发布管线）、`idea-collector`（强绑私人 Notion 库）。

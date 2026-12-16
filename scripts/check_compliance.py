@@ -25,6 +25,8 @@ FORBIDDEN_TEXT_PATTERNS = [
     "yunhanbao",
     "chuanban-blog-studio",
     "idea-collector",
+    "tiaojiao",
+    "lilyka",
     "sk-ant-",
     "ntn_",
     "secret_",
@@ -56,9 +58,11 @@ def scan_file_for_privacy(path: pathlib.Path) -> list[str]:
         return issues
     for pat in FORBIDDEN_TEXT_PATTERNS:
         if pat in text:
-            # Allow suite-manifest / docs mentioning explicit_privacy_exclusions by name
+            # Allow manifest/build scripts mentioning explicit_privacy_exclusions by name
             if pat in ("chuanban-blog-studio", "idea-collector") and path.name in (
                 "suite-manifest.json",
+                "v3-public-profile.json",
+                "build_v3_targets.py",
                 "AGENTS.md",
                 "README.md",
             ):

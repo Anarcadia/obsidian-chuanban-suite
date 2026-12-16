@@ -7753,13 +7753,19 @@ body.is-translucent:is(.theme-light, .theme-dark) .workspace-split.mod-root .wor
   opacity: 0.9;
 }
 
+/* macOS 无边框红绿灯防遮挡：对 Chromium 界面缩小（⌘-）做 --zoom-factor 反向补偿，100% 及以上缩放保持与 Obsidian 原生像素级一致 */
+body.mod-macos.is-hidden-frameless:not(.is-fullscreen):not(.mod-system-rtl) {
+  --frame-left-space: max(0px, calc(max(80px, calc(80px / var(--zoom-factor, 1))) - var(--frame-ribbon-left)));
+}
+
 /* 侧边栏顶部图标 Tab（目录/搜索/书签/最近）：扩大半圆角矩形交互面积 + 15px 精致图标留白 + 零叠角阴影 */
 :is(.theme-light, .theme-dark) .mod-left-split .workspace-tab-header-container,
 :is(.theme-light, .theme-dark) .mod-right-split .workspace-tab-header-container {
   align-items: center;
 }
 
-:is(.theme-light, .theme-dark) .mod-left-split .workspace-tab-header-container-inner,
+/* 避让 Minimal 底座的 .labeled-nav（其依赖 margin-top 下移以避开 macOS 红绿灯） */
+:is(.theme-light, .theme-dark):not(.labeled-nav) .mod-left-split .workspace-tab-header-container-inner,
 :is(.theme-light, .theme-dark) .mod-right-split .workspace-tab-header-container-inner {
   display: flex;
   align-items: center;

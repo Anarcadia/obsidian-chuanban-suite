@@ -437,11 +437,37 @@ def verify_vault_installation(vault_path: Path, expected_theme: Optional[str] = 
     return len(errors) == 0, errors
 
 
+def deploy_storydesk_template(suite_dir: Path, vault_path: Path, dry_run: bool = False) -> int:
+    """Non-destructively deploy vault-template/ (Storydesk governance folders, docs & .agents/skills/) into vault_path."""
+    tpl_root = suite_dir / "vault-template"
+    if not tpl_root.is_dir():
+        return 0
+    vault_path.mkdir(parents=True, exist_ok=True)
+    (vault_path / ".obsidian").mkdir(parents=True, exist_ok=True)
+    copied = 0
+    for item in sorted(tpl_root.rglob("*")):
+        rel = item.relative_to(tpl_root)
+        dst = vault_path / rel
+        if item.is_dir():
+            if not dry_run:
+                dst.mkdir(parents=True, exist_ok=True)
+        elif item.is_file():
+            # Never overwrite an existing user file in the target vault
+            if dst.exists():
+                continue
+            if not dry_run:
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(item, dst)
+            copied += 1
+    return copied
+
+
 def install_to_vault(
     suite_dir: Path,
     vault_path: Path,
     target_theme: Optional[str] = None,
     default_preset: Optional[str] = None,
+    init_storydesk: bool = False,
     dry_run: bool = False,
 ) -> Dict[str, Any]:
     """
@@ -457,6 +483,10 @@ def install_to_vault(
         "warnings": [],
         "error": None,
     }
+
+    if init_storydesk:
+        tpl_count = deploy_storydesk_template(suite_dir, vault_path, dry_run=dry_run)
+        print(f"   [OK] Initialized Storydesk workspace template ({tpl_count} new files) -> {vault_path}")
 
     try:
         if not vault_path.is_dir() or not obs_dir.is_dir():
@@ -644,6 +674,11 @@ def main() -> None:
         default=None,
         help="Force initial typography preset ('typewriter' or 'serif'; default preserves current snippet state)",
     )
+    parser.add_argument(
+        "--init-storydesk",
+        action="store_true",
+        help="Initialize or merge the bundled Storydesk folder governance & .agents/skills/ template into target vault(s)",
+    )
     parser.add_argument("--list", action="store_true", help="List discovered Obsidian vaults and exit without modifying anything")
     parser.add_argument("--dry-run", action="store_true", help="Simulate installation without modifying files")
     parser.add_argument("--verify", action="store_true", help="Verify existing installation in target vaults and exit")
@@ -747,7 +782,14 @@ def main() -> None:
 
     vault_results: List[Dict[str, Any]] = []
     for vp in target_vaults:
-        res = install_to_vault(suite_dir, vp, target_theme=args.theme, default_preset=args.preset, dry_run=args.dry_run)
+        res = install_to_vault(
+            suite_dir,
+            vp,
+            target_theme=args.theme,
+            default_preset=args.preset,
+            init_storydesk=args.init_storydesk,
+            dry_run=args.dry_run,
+        )
         vault_results.append(res)
 
     ok_vaults = [r for r in vault_results if r["status"] == "ok"]
