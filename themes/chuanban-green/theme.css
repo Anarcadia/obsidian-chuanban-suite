@@ -1296,6 +1296,73 @@ button.claudian-session-group-toggle:hover {
   z-index: 30;
 }
 
+/* Claudian 模型选择弹窗与思考强度滑块：松绿报刊配色与机械游标视觉适配 */
+.claudian-model-popover,
+.claudian-model-btn,
+.theme-light .claudian-model-popover,
+.theme-light .claudian-model-btn,
+.theme-dark .claudian-model-popover,
+.theme-dark .claudian-model-btn,
+:is(.claudian-container, .claudian-inline-menu-layer)[data-provider="claude"] .claudian-model-popover,
+.theme-light :is(.claudian-container, .claudian-inline-menu-layer)[data-provider="claude"] .claudian-model-popover {
+  --claudian-effort-label: var(--mp-green-deep) !important;
+  --claudian-effort-fill: var(--mp-green-deep) !important;
+  --claudian-effort-violet: var(--mp-green-deep-hover) !important;
+}
+
+.claudian-effort-track,
+.claudian-effort-thumb {
+  pointer-events: none;
+}
+
+.claudian-effort-track {
+  box-sizing: border-box !important;
+  border-radius: 3px !important;
+  background: var(--background-secondary-alt) !important;
+  border: 1.5px solid var(--mp-ink-border) !important;
+  box-shadow: none !important;
+}
+
+.claudian-effort-dots > span {
+  background: var(--mp-ink-border-soft) !important;
+}
+
+.claudian-effort-dots > span.is-filled {
+  background: var(--background-primary-alt) !important;
+}
+
+.claudian-effort-stars {
+  background:
+    radial-gradient(ellipse 28% 135% at 42% 60%, rgba(194, 219, 200, 0.45), transparent),
+    linear-gradient(96deg, var(--mp-green-deep-hover), var(--mp-green-deep) 52%, var(--mp-green-tab)) !important;
+}
+
+.claudian-effort-thumb {
+  box-sizing: border-box !important;
+  width: 30px !important;
+  height: 32px !important;
+  border-radius: 3px !important;
+  background: var(--background-primary-alt) !important;
+  border: 1.5px solid var(--mp-ink-border) !important;
+  box-shadow: 2px 2px 0px var(--mp-green-shadow) !important;
+}
+
+.claudian-model-config button.claudian-config-button {
+  border-radius: 2px !important;
+}
+
+.claudian-model-config button.claudian-config-button.claudian-config-infinity {
+  border-radius: 3px !important;
+  border: 1.5px solid var(--mp-ink-border) !important;
+  background: var(--background-secondary-alt) !important;
+}
+
+.claudian-model-config button.claudian-config-button.claudian-config-infinity[aria-pressed="true"] {
+  border-color: var(--mp-ink-border) !important;
+  background: var(--background-primary-alt) !important;
+  color: var(--mp-green-deep) !important;
+}
+
 /* ==============================================================================
    5. 中央正文排版：黑粗体标题、印刷感正文、浓绿粗下划线双链、粗犷亮绿阴影块
    ============================================================================== */
@@ -2411,8 +2478,8 @@ input[type="checkbox"]:checked,
   border-color: var(--mp-ink-border) !important;
 }
 
-/* 数值拖动条滑块 (Range Slider)：矩形导轨 + 竖向微圆角机械推子 */
-input[type="range"] {
+/* 数值拖动条滑块 (Range Slider)：矩形导轨 + 竖向微圆角机械推子（排除 Claudian 透明叠层思考强度滑块） */
+input[type="range"]:not(.claudian-effort-slider) {
   -webkit-appearance: none !important;
   appearance: none !important;
   height: 6px !important;
@@ -2422,7 +2489,7 @@ input[type="range"] {
   outline: none !important;
 }
 
-input[type="range"]::-webkit-slider-thumb {
+input[type="range"]:not(.claudian-effort-slider)::-webkit-slider-thumb {
   -webkit-appearance: none !important;
   appearance: none !important;
   width: 12px !important;
@@ -2436,8 +2503,8 @@ input[type="range"]::-webkit-slider-thumb {
   transition: background-color 0.1s ease, transform 0.1s ease !important;
 }
 
-input[type="range"]::-webkit-slider-thumb:hover,
-input[type="range"]::-webkit-slider-thumb:active {
+input[type="range"]:not(.claudian-effort-slider)::-webkit-slider-thumb:hover,
+input[type="range"]:not(.claudian-effort-slider)::-webkit-slider-thumb:active {
   background-color: var(--mp-green-tab) !important;
   transform: translate(-1px, -1px) !important;
 }

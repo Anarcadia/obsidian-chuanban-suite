@@ -1,4 +1,4 @@
-# obsidian-chuanban-suite — 船板个人 Obsidian 综合工作台（全功能复刻版 v2.0.0）
+# obsidian-chuanban-suite — 船板个人 Obsidian 综合工作台（全功能复刻版 v2.0.1）
 
 一键复刻船板自用 **Obsidian + 外置 AI Agent** 综合写作与知识管理工作流环境的全功能套件。
 
@@ -31,7 +31,7 @@ obsidian-chuanban-suite/
 ├── 【必读】给AI助手看的零门槛一键安装引导（AGENT_INSTALL_GUIDE）.md
 ├── themes/                             # 3 套满血完全版皮肤（含专享字体栈与自研底栏插件联动）
 │   ├── Notion-HC/                      # v0.3.5（默认激活，支持 --theme 切换）
-│   ├── chuanban-green/                 # v1.1.1（松绿记事本）
+│   ├── chuanban-green/                 # v1.1.2（松绿记事本）
 │   └── chuanban/                       # v1.0.5（暖白象牙书卷风）
 ├── plugins/                            # 4 个自研通用 UI 插件
 │   ├── chuanban-preset-switcher/       # 左侧书本按钮/命令面板一键切换「现代黑体 ⇄ 书卷衬线宋体」

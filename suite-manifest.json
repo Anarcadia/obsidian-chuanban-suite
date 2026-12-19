@@ -1,7 +1,7 @@
 {
   "name": "obsidian-chuanban-suite",
   "title": "船板 Obsidian 综合写作与知识工作台（全功能完全版）",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "architecture": "1-full-workbench + 3-decoupled-public-themes",
   "channels": {
     "local_and_private_full": {
@@ -25,7 +25,7 @@
     {
       "id": "chuanban-green",
       "public_name": "chuanban-green",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "repo": "https://github.com/Anarcadia/chuanban-highcontrast-green",
       "local_project": "Factory/projects/chuanban-highcontrast-green"
     },
@@ -48,7 +48,7 @@
     {
       "id": "chuanban-green",
       "path": "themes/chuanban-green",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "default": false,
       "notes": "满血版：松绿记事本，含专享衬线字体栈、自研底栏插件高对比适配与右侧全宽停靠"
     },
